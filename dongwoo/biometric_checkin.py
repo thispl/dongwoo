@@ -19,7 +19,7 @@ def mark_checkin(**args):
                         return "Checkin Marked"
                     else:
                         return "Checkin Marked"
-                elif args['device_id'] == 'OUT 1' or args['device_id'] == 'OUT 2':
+                elif args['device_id'] == 'C2' or args['device_id'] == 'OUT 2':
                     if not frappe.db.exists('Employee Checkin',{'employee':employee,'time':args['time']}):
                         ec = frappe.new_doc('Employee Checkin')
                         ec.employee = employee
@@ -50,7 +50,7 @@ def mark_checkin(**args):
                     return "Checkin Unmarked"
                 else:
                     return "Checkin Unmarked"
-            elif args['device_id'] == 'OUT 1' or args['device_id'] == 'OUT 2':
+            elif args['device_id'] == 'C2' or args['device_id'] == 'OUT 2':
                 if not frappe.db.exists('Unregistered Employee Checkin',{'biometric_pin':args['employee'],'biometric_time':args['time']}):
                     ec = frappe.new_doc('Unregistered Employee Checkin')
                     ec.biometric_pin = args['employee']
@@ -77,7 +77,7 @@ def mark_checkin_canteen(**args):
         employee = frappe.db.get_value('Employee',{'biometric_pin':args['employee'],'status':'Active'},['name'])
         if employee:
             try:
-                if args['device_id'] == 'C1' or args['device_id'] == 'C2':
+                if args['device_id'] == 'C1' or args['device_id'] == 'OUT 1':
                     if not frappe.db.exists('Canteen Checkin', {'employee': employee, 'time': args['time']}):
                         ec = frappe.new_doc('Canteen Checkin')
                         ec.employee = employee
@@ -122,6 +122,8 @@ def mark_checkin_canteen(**args):
                         ec.save(ignore_permissions=True)
                         frappe.db.commit()
                         return "Checkin Marked"
+                    else:
+                        return "Checkin Marked"
 
             except Exception as e:
                 error_message = f"Error occurred: {str(e)}"
@@ -129,7 +131,7 @@ def mark_checkin_canteen(**args):
                 frappe.log_error(title="Canteen Checkin Error", message=f"{error_message}\nStack Trace:\n{stack_trace}")
     else:
         try:
-            if args['device_id'] == 'C1' or args['device_id'] == 'C2':
+            if args['device_id'] == 'C1' or args['device_id'] == 'OUT 1':
                 if not frappe.db.exists('Unregistered Employee Checkin', {'biometric_pin': args['employee'], 'biometric_time': args['time']}):
                     ec = frappe.new_doc('Unregistered Employee Checkin')
                     ec.biometric_pin = args['employee']
@@ -173,6 +175,8 @@ def mark_checkin_canteen(**args):
                     ec.locationdevice_id = args['device_id']
                     ec.save(ignore_permissions=True)
                     frappe.db.commit()
+                    return "Checkin Unmarked"
+                else:
                     return "Checkin Unmarked"
         except Exception as e:
             error_message = f"Error occurred: {str(e)}"
